@@ -3,7 +3,6 @@ const commands = constants.commands;
 const state = require("./state");
 const logger = require("./logger");
 
-
 //----------------------------------------------------------------------------------------------------------------------
 // Allocate points
 //----------------------------------------------------------------------------------------------------------------------
@@ -17,7 +16,7 @@ const addPointsToPlayer = (io, socket, room, player, _index, answer) => {
         const playerObj = roomObj.players.find(item => item.nickname === player);
         if (playerObj && answer === roomObj.correctAnswer) {
             playerObj.points++;
-            playerObj.duration += (Date.now() - roomObj.questionStart);
+            playerObj.duration += Date.now() - roomObj.questionStart;
             logger.log(socket, room, `Player "${player}" received 1 point (new total: ${playerObj.points})`);
         }
     }
@@ -28,7 +27,6 @@ const addPointsToPlayer = (io, socket, room, player, _index, answer) => {
 //----------------------------------------------------------------------------------------------------------------------
 
 module.exports.onWebsocketConnect = (io, socket) => {
-
     const log = (roomCode, message) => logger.log(socket, roomCode, message);
     log(null, "A client connected");
 
@@ -65,11 +63,17 @@ module.exports.onWebsocketConnect = (io, socket) => {
     socket.on(commands.ADD_TO_ROOM, (roomCode, playerName, reconnectMode) => {
         const theRoom = state.getRoom(roomCode);
         if (theRoom) {
+            const publicRoomDetails = {
+                title: theRoom.title,
+                timeLimit: theRoom.timeLimit,
+                roomCode: theRoom.roomCode,
+                questionLimit: theRoom.questionLimit,
+            };
             const isTaken = theRoom.players.findIndex(item => item.nickname === playerName);
             if (reconnectMode) {
                 if (isTaken >= 0) {
                     socket.join(roomCode);
-                    socket.emit(commands.JOINED_TO_ROOM, theRoom);
+                    socket.emit(commands.JOINED_TO_ROOM, publicRoomDetails);
                     const userCount = theRoom.players.length;
                     log(roomCode, `User "${playerName}" re-joined the room (total players: ${userCount})`);
                 } else {
@@ -82,7 +86,7 @@ module.exports.onWebsocketConnect = (io, socket) => {
             } else {
                 theRoom.players.push({ nickname: playerName, points: 0, duration: 0 });
                 socket.join(roomCode);
-                socket.emit(commands.JOINED_TO_ROOM, theRoom);
+                socket.emit(commands.JOINED_TO_ROOM, publicRoomDetails);
                 const userCount = theRoom.players.length;
                 const host = state.getHostSocket(io, roomCode);
                 if (host) {
