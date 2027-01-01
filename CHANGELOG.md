@@ -1,5 +1,10 @@
 # Change Log
 
+## [1.1.7](https://github.com/david-04/quiz-mate/releases/tag/v1.1.7) (2027-01-01)
+
+- Send only relevant room details when a player joins a quiz room (thanks to [@OmegaKavya](https://github.com/OmegaKavya))
+- Upgraded dependencies
+
 ## [1.1.6](https://github.com/david-04/quiz-mate/releases/tag/v1.1.6) (2026-07-10)
 
 - Upgraded dependencies
